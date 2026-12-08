@@ -151,6 +151,7 @@ document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
 }));
 ["day","holiday","time"].forEach(id=>document.getElementById(id).addEventListener("change",calc));
 
+
 function addGeolocation(){
   const zones=document.getElementById("zones");
   const info=document.getElementById("geoInfo");
@@ -194,7 +195,7 @@ function addGeolocation(){
     }
   },err=>{
     info.textContent=err.code===1
-      ?"Autorisation de localisation refusée. Vous pouvez choisir la zone manuellement."
+      ?"Autorisation de localisation refusée. Vous pouvez choisir votre zone manuellement."
       :"Impossible de déterminer votre position. Vous pouvez choisir la zone manuellement.";
   },{
     enableHighAccuracy:true,
