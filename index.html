@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -77,9 +78,7 @@ select option{color:#26343b;background:#fff}
 </select>
 
 <div class="result">
-  <div id="details"></div>
-  <div class="price" id="price">Prix total estimé : 100 €</div>
-  <div class="note">Estimation indicative basée sur 1 heure de main-d’œuvre à 75 €. Les fournitures et pièces éventuelles ne sont pas incluses. Le montant définitif peut varier selon la situation constatée sur place.</div>
+  <div class="price" id="price">Prix total estimé : 125,00 €</div>
 </div>
 
 <button class="call-button" onclick="window.location.href='tel:0660633346'">📞 Appeler le 06 60 63 33 46</button>
@@ -127,15 +126,11 @@ function calc(){
   let maj=rates[day][time];
   if(holiday==="yes") maj+=50;
 
-  const laborPrice=75*(1+maj/100);
+  const laborPrice=100*(1+maj/100);
   const travelPrice=ZONE_PRICE[zone];
   const total=laborPrice+travelPrice;
 
   document.getElementById("price").textContent="Prix total estimé : "+total.toFixed(2).replace(".",",")+" €";
-  document.getElementById("details").innerHTML=
-    `Déplacement Zone ${zone} : ${travelPrice.toFixed(2).replace(".",",")} €<br>`+
-    `Main-d'œuvre 1 h : ${laborPrice.toFixed(2).replace(".",",")} € • Majoration : +${maj} %`;
-
 }
 
 function selectZone(n){
@@ -150,7 +145,6 @@ document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
   selectZone(n);
 }));
 ["day","holiday","time"].forEach(id=>document.getElementById(id).addEventListener("change",calc));
-
 
 function addGeolocation(){
   const zones=document.getElementById("zones");
