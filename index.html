@@ -5,68 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estimation — Serrurier du Ventoux</title>
 <style>
-:root{--beige:#F9E7D4;--blue:#123B5D;--gold:#B08D57;--dark:#183044;--zone1:#A8B85C;--zone2:#7AA37A;--zone3:#D3A84C;--zone4:#C9824F;--zone5:#A95858;--green:#39834b;--orange:#d18a20;--red:#c43c36}
+:root{
+  --beige:#F9E7D4;--blue:#123B5D;--gold:#B08D57;--dark:#183044;
+  --zone1:#A8B85C;--zone2:#7AA37A;--zone3:#D3A84C;--zone4:#C9824F;--zone5:#A95858
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--beige);color:var(--dark)}
-.head{display:flex;justify-content:center;align-items:center;margin-bottom:18px}.site-logo{display:block;width:300px;max-width:70vw;height:auto}.map{width:100%;display:block;border-radius:10px;border:1px solid #ded4c6;margin:12px 0}
+.head{display:flex;justify-content:center;align-items:center;margin-bottom:18px}
+.site-logo{display:block;width:300px;max-width:70vw;height:auto}
+.map{width:100%;margin-top:12px;border-radius:10px;display:block;border:1px solid #ded4c6}
 .card{max-width:720px;margin:30px auto;padding:28px;background:#fffaf4;border-radius:18px;box-shadow:0 8px 30px #123b5d18}
 h1{margin:0 0 8px;color:var(--blue);font-size:28px}
 .intro{margin:0 0 24px;color:#52616d}
 label{display:block;font-weight:700;color:var(--blue);margin:18px 0 8px}
 .zone-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .zone{border:2px solid transparent;border-radius:12px;padding:13px 6px;background:white;cursor:pointer;text-align:center;font-weight:700;color:white;min-height:65px}
-.zone small{display:block;font-weight:400;margin-top:4px}
 .zone.selected{border-color:var(--blue);box-shadow:0 0 0 3px #123b5d22}
 .z1{background:#7AA34A}.z2{background:#168CC7}.z3{background:var(--zone3)}.z4{background:var(--zone4)}.z5{background:var(--zone5)}
-.map{width:100%;margin-top:12px;border-radius:12px;display:block}
-select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:white;font-size:16px}
+select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:#fff;color:#26343b;font-size:16px;appearance:auto;-webkit-appearance:menulist}
+select option{color:#26343b;background:#fff}
 .result{margin-top:25px;padding:22px;border-radius:14px;background:var(--blue);color:white;text-align:center}
-.result small{display:block;opacity:.8;margin-bottom:6px}
 .price{font-size:38px;font-weight:800;color:#f4d6a4;margin-top:14px}
 .note{font-size:13px;line-height:1.45;margin-top:12px;opacity:.9}
 .call-button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--gold);color:white;font-size:16px;font-weight:700;cursor:pointer}
 .geo-info{font-size:13px;line-height:1.45;color:#52616d;text-align:center;margin-top:10px}
-.probability-panel{margin-top:20px;padding:16px;border:1px solid #e4d8c8;border-radius:13px;background:#fff8ef}
-.probability-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--blue);font-size:14px;font-weight:700}
-.probability-value{font-size:25px;white-space:nowrap;color:var(--green)}
-.probability-track{height:13px;margin-top:11px;background:#e8dfd3;border-radius:30px;overflow:hidden}
-.probability-fill{height:100%;width:99%;border-radius:30px;background:var(--green);transition:width .25s ease,background .25s ease}
-.probability-caption{margin:8px 0 0;color:#52616d;font-size:12px;line-height:1.4}
-.type-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.key-block{margin-top:17px}
-.key-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.key-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:9px;padding:12px 9px;border:1px solid #dfd1c0;border-radius:12px;background:#fff;cursor:pointer;text-align:center;min-height:170px}
-.key-choice input{position:absolute;top:10px;left:10px;width:17px;height:17px;accent-color:var(--blue)}
-.key-choice:has(input:checked){outline:3px solid var(--blue);outline-offset:1px;background:#f4f7f8}
-.key-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:100px;margin-top:8px;background:#f3e8da;border-radius:9px;padding:8px}
-.key-image-wrap img{display:block;width:100%;height:100%;object-fit:contain}
-.key-label{font-size:13px;line-height:1.3;color:var(--dark)}
-.key-percent{font-size:19px;font-weight:800;color:var(--blue)}
-.unknown-mark{font-size:70px;font-weight:300;line-height:1;color:#6b7074}
-.cylinder-notice{margin-top:13px;padding:13px 14px;border-left:4px solid var(--gold);border-radius:8px;background:#f6eee3;color:#344754;font-size:13px;line-height:1.5}
-.cylinder-notice p{margin:5px 0 0}
-.hidden{display:none!important}
 @media(max-width:560px){
- .card{margin:12px;padding:20px 16px}
- .zone-grid{grid-template-columns:repeat(2,1fr)}
- .type-choices{grid-template-columns:1fr 1fr}\n .key-choices{grid-template-columns:1fr}
- .key-choice{display:grid;grid-template-columns:100px 1fr auto;align-items:center;text-align:left;min-height:0;padding:10px}
- .key-image-wrap{height:72px;margin-top:0}
- .key-label{font-size:13px}
- .key-percent{font-size:18px}
- .unknown-mark{font-size:52px}
- .price{font-size:34px}
+  .card{margin:12px;padding:20px 16px}
+  .zone-grid{grid-template-columns:repeat(2,1fr)}
+  .price{font-size:34px}
 }
-
-.type-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.type-choice{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0;padding:14px 13px;border:1px solid #dfd1c0;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;cursor:pointer}
-.type-choice input{position:static!important;display:inline-block;flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:var(--blue)}
-.type-choice:has(input:checked){outline:3px solid var(--blue);outline-offset:1px;background:#f4f7f8}
-.key-choice input{position:absolute;top:10px;left:10px;width:17px;height:17px;margin:0;accent-color:var(--blue)}
-.key-choice .key-label{margin:0;color:var(--dark)}
-select{color:#26343b!important;background-color:#fff!important;appearance:auto;-webkit-appearance:menulist}
-select option{color:#26343b;background:#fff}
-@media(max-width:560px){.type-choices{grid-template-columns:1fr 1fr}}
-
 </style>
 </head>
 <body>
@@ -85,52 +52,6 @@ select option{color:#26343b;background:#fff}
 </div>
 <img class="map" src="carte-zones-deplacement.png" alt="Carte des zones de déplacement">
 <div id="geoInfo" class="geo-info">Vous pouvez sélectionner votre zone manuellement ou autoriser la localisation pour une estimation automatique.</div>
-
-<div id="interventionType">
-  <label>🔑 Type d'intervention</label>
-  <div class="type-choices">
-    <label class="type-choice">
-      <input type="radio" name="typeIntervention" value="claquee" checked>
-      <span>Porte claquée</span>
-    </label>
-    <label class="type-choice">
-      <input type="radio" name="typeIntervention" value="cle">
-      <span>Clé perdue / HS</span>
-    </label>
-  </div>
-</div>
-
-<div id="keyChoiceBlock" class="key-block hidden">
-  <label>Votre clé ressemble à ?</label>
-  <div class="key-choices">
-    <label class="key-choice">
-      <input type="radio" name="keyType" value="pointue">
-      <span class="key-image-wrap"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNjEuMCAyMTMuMCI+PHBhdGggZD0iTSAyNDQuMCAzMS4wIEwgMjI1LjAgMTMuMCBMIDIwMy4wIDQuMCBMIDE4MC4wIDQuMCBMIDE3MC4wIDcuMCBMIDE1NC4wIDE2LjAgTCAxNDIuMCAyOC4wIEwgMTM0LjAgNDMuMCBMIDEzMC4wIDYyLjAgTCAxMzAuMCA4NS4wIEwgOTguMCAxMTEuMCBMIDE0LjAgMTcxLjAgTCA4LjAgMTc4LjAgTCA4LjAgMTg4LjAgTCA0LjAgMTk5LjAgTCA4LjAgMjAyLjAgTCAzNy4wIDIwOS4wIEwgNDUuMCAxOTcuMCBMIDUxLjAgMTk3LjAgTCA1NC4wIDE4NS4wIEwgNTguMCAxODAuMCBMIDc2LjAgMTgwLjAgTCA3OS4wIDE3NS4wIEwgODMuMCAxNzQuMCBMIDg4LjAgMTU1LjAgTCA5MS4wIDE1My4wIEwgMTA5LjAgMTU0LjAgTCAxMTQuMCAxNDguMCBMIDEyMi4wIDE0OC4wIEwgMTI2LjAgMTQ1LjAgTCAxMzYuMCAxNDUuMCBMIDEzOC4wIDE0OC4wIEwgMTQ0LjAgMTQ5LjAgTCAxNDguMCAxNDYuMCBMIDE1My4wIDEzMS4wIEwgMTU3LjAgMTI3LjAgTCAxNjYuMCAxMjcuMCBMIDE3My4wIDEzMS4wIEwgMTg4LjAgMTM1LjAgTCAyMDAuMCAxMzUuMCBMIDIxMi4wIDEzMy4wIEwgMjMyLjAgMTIzLjAgTCAyNDMuMCAxMTMuMCBMIDI0OS4wIDEwNC4wIEwgMjU1LjAgODkuMCBMIDI1Ny4wIDc4LjAgTCAyNTYuMCA1Ny4wIEwgMjUyLjAgNDUuMCBaIE0gMjEwLjAgMzkuMCBMIDIyMS4wIDM5LjAgTCAyMzAuMCA0Ny4wIEwgMjMwLjAgNTkuMCBMIDIyMS4wIDY5LjAgTCAyMDguMCA2OC4wIEwgMjAwLjAgNTkuMCBMIDIwMC4wIDQ3LjAgWiIgZmlsbD0iIzEyM0I1RCIgZmlsbC1ydWxlPSJldmVub2RkIi8+PC9zdmc+" alt="Silhouette de la première clé : tête ronde et lame pointue"></span>
-      </label>
-    <label class="key-choice">
-      <input type="radio" name="keyType" value="rectangulaire">
-      <span class="key-image-wrap"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMzkuMCAzOTkuMCI+PHBhdGggZD0iTSAxMTIuMCA0LjAgTCAxMDAuMCA2LjAgTCA5My4wIDEyLjAgTCA1Ni4wIDgzLjAgTCA1OS4wIDEwMy4wIEwgNjYuMCAxMTEuMCBMIDg4LjAgMTI4LjAgTCA4OC4wIDEzOS4wIEwgNjAuMCAyMDQuMCBMIDYwLjAgMjIzLjAgTCA0MC4wIDI3Mi4wIEwgNDAuMCAyNzcuMCBMIDI5LjAgMjk4LjAgTCAyNC4wIDMxOC4wIEwgMTkuMCAzMjMuMCBMIDQuMCAzNTkuMCBMIDQuMCAzNzQuMCBMIDYuMCAzODAuMCBMIDE2LjAgMzgyLjAgTCAyNC4wIDM5MC4wIEwgMzcuMCAzOTUuMCBMIDUzLjAgMzgxLjAgTCA3OS4wIDMyMC4wIEwgODMuMCAzMDQuMCBMIDkwLjAgMjkyLjAgTCA5OC4wIDI2Ni4wIEwgMTAxLjAgMjYzLjAgTCAxMDUuMCAyNTIuMCBMIDExMS4wIDI0NS4wIEwgMTExLjAgMjQyLjAgTCAxMTYuMCAyNDAuMCBMIDEyMi4wIDIzNC4wIEwgMTQ5LjAgMTY1LjAgTCAxNTQuMCAxNTkuMCBMIDE2Ny4wIDE1NS4wIEwgMTk5LjAgMTU0LjAgTCAyMTMuMCAxNDMuMCBMIDIyMi4wIDEyMS4wIEwgMjIyLjAgMTE1LjAgTCAyMjUuMCAxMDYuMCBMIDIyNy4wIDEwNS4wIEwgMjM1LjAgNzUuMCBMIDIzNS4wIDU3LjAgTCAyMjYuMCA0NS4wIEwgMTcwLjAgMjAuMCBaIE0gMTE2LjAgMTMyLjAgTCAxMTcuMCAxMzUuMCBMIDEyNC4wIDEzNi4wIEwgMTI5LjAgMTQwLjAgTCAxMzEuMCAxNDUuMCBMIDEzNi4wIDE0Ni4wIEwgMTM4LjAgMTUxLjAgTCAxNDIuMCAxNTIuMCBMIDE0MC4wIDE2Ni4wIEwgMTMwLjAgMTgzLjAgTCAxMjAuMCAxODIuMCBMIDEyMC4wIDE3NC4wIEwgMTIyLjAgMTcyLjAgTCAxMjAuMCAxNzEuMCBMIDExOS4wIDE3My4wIEwgMTEzLjAgMTczLjAgTCAxMDYuMCAxNzcuMCBMIDEwNi4wIDE4NS4wIEwgMTAyLjAgMTkyLjAgTCA5MC4wIDE5MS4wIEwgODQuMCAxODcuMCBMIDg0LjAgMTc5LjAgTCA5MC4wIDE1OS4wIEwgOTUuMCAxNTMuMCBMIDk4LjAgMTM5LjAgTCAxMDUuMCAxMzguMCBMIDEwNy4wIDEzMi4wIFoiIGZpbGw9IiMxMjNCNUQiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==" alt="Silhouette de la deuxième clé : tête rectangulaire et lame crantée"></span>
-      </label>
-    <label class="key-choice">
-      <input type="radio" name="keyType" value="inconnue" checked>
-      <span class="key-image-wrap"><span class="unknown-mark">×</span></span>
-      <span class="key-label">Je ne sais pas</span>
-      </label>
-  </div>
-  <div class="cylinder-notice">
-    <strong>À savoir concernant les éventuels frais supplémentaires</strong>
-    <p>Dans certains cas, l’ouverture peut nécessiter la destruction du cylindre existant. Son remplacement sera alors nécessaire. Le prix du nouveau cylindre dépendra du modèle actuellement installé et vous sera communiqué avant son remplacement.</p>
-  </div>
-</div>
-
-<div class="probability-panel" aria-live="polite">
-  <div class="probability-heading">
-    <span>Probabilité indicative d'ouverture sans frais supplémentaires</span>
-    <strong id="probabilityValue" class="probability-value">99 %</strong>
-  </div>
-  <div class="probability-track"><div id="probabilityFill" class="probability-fill"></div></div>
-  <p class="probability-caption">Cette estimation est indicative et ne constitue pas une garantie. Le résultat dépend notamment du type de serrure et de son état.</p>
-</div>
 
 <label for="day">📅 Jour</label>
 <select id="day">
@@ -199,28 +120,6 @@ function autoFillNow(){
   calc();
 }
 
-function selectedIntervention(){
-  return document.querySelector('input[name="typeIntervention"]:checked')?.value || "claquee";
-}
-function selectedKey(){
-  return document.querySelector('input[name="keyType"]:checked')?.value || "inconnue";
-}
-function updateProbability(){
-  const isKey=selectedIntervention()==="cle";
-  document.getElementById("keyChoiceBlock").classList.toggle("hidden",!isKey);
-  let probability=99;
-  if(isKey){
-    const key=selectedKey();
-    probability=key==="pointue"?80:key==="rectangulaire"?30:50;
-  }
-  const color=probability>=70?"var(--green)":probability>=40?"var(--orange)":"var(--red)";
-  document.getElementById("probabilityValue").textContent=probability+" %";
-  document.getElementById("probabilityValue").style.color=color;
-  const fill=document.getElementById("probabilityFill");
-  fill.style.width=probability+"%";
-  fill.style.background=color;
-}
-
 function calc(){
   const day=document.getElementById("day").value;
   const holiday=document.getElementById("holiday").value;
@@ -237,7 +136,6 @@ function calc(){
     `Déplacement Zone ${zone} : ${travelPrice.toFixed(2).replace(".",",")} €<br>`+
     `Main-d'œuvre 1 h : ${laborPrice.toFixed(2).replace(".",",")} € • Majoration : +${maj} %`;
 
-  updateProbability();
 }
 
 function selectZone(n){
@@ -252,7 +150,6 @@ document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
   selectZone(n);
 }));
 ["day","holiday","time"].forEach(id=>document.getElementById(id).addEventListener("change",calc));
-document.querySelectorAll('input[name="typeIntervention"],input[name="keyType"]').forEach(x=>x.addEventListener("change",calc));
 
 function addGeolocation(){
   const zones=document.getElementById("zones");
@@ -297,7 +194,7 @@ function addGeolocation(){
     }
   },err=>{
     info.textContent=err.code===1
-      ?"Autorisation de localisation refusée. Vous pouvez choisir votre zone manuellement."
+      ?"Autorisation de localisation refusée. Vous pouvez choisir la zone manuellement."
       :"Impossible de déterminer votre position. Vous pouvez choisir la zone manuellement.";
   },{
     enableHighAccuracy:true,
