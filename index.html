@@ -80,7 +80,7 @@ select option{color:#26343b;background:#fff}
 
 <div class="result">
   <div class="price" id="price">Prix total estimé : 125,00 €</div>
-  <p class="note">Le montant indiqué est une estimation. Si l'intervention nécessite la destruction ou le remplacement du cylindre, le prix de la pièce sera ajouté au montant estimé. Le modèle et le tarif adapté seront déterminés sur place, après diagnostic de la serrure.</p>
+  <p class="note">Le montant indiqué est une estimation. Si l’intervention nécessite la destruction ou le remplacement du cylindre, le prix de la pièce sera ajouté au montant estimé. Le modèle et le tarif adapté seront déterminés sur place, après diagnostic de la serrure.</p>
 </div>
 
 <button class="call-button" onclick="window.location.href='tel:0660633346'">📞 Appeler le 06 60 63 33 46</button>
@@ -92,9 +92,9 @@ const ZONE_PRICE = {1:25,2:33,3:41,4:52,5:73};
 let zone = 1;
 
 const rates = {
-  week:{night:100,morning:0,midday:20,afternoon:0,evening:40,late:100},
-  sat:{night:175,morning:75,midday:95,afternoon:75,evening:115,late:175},
-  sun:{night:200,morning:100,midday:120,afternoon:100,evening:140,late:200}
+  week:{night:100,morning:0,midday:25,afternoon:0,evening:50,late:100},
+  sat:{night:175,morning:75,midday:100,afternoon:75,evening:125,late:175},
+  sun:{night:200,morning:100,midday:125,afternoon:100,evening:150,late:200}
 };
 
 function isFrenchHoliday(date){
