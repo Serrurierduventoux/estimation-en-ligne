@@ -70,9 +70,9 @@ select option{color:#26343b;background:#fff}
 
 <label for="todayHoliday">🎉 Jour férié</label>
 <select id="todayHoliday">
-  <option value="auto">Automatique</option>
-  <option value="yes">Oui — forcer la majoration de +50 %</option>
-  <option value="no">Non — désactiver la majoration</option>
+  <option value="auto" selected hidden></option>
+  <option value="yes">Oui</option>
+  <option value="no">Non</option>
 </select>
 
 <label for="time">🕐 Horaire d'intervention</label>
@@ -147,7 +147,6 @@ function dayCategory(dayIndex){
   return "week";
 }
 
-// Pour un jour choisi manuellement, on utilise sa prochaine occurrence.
 function selectedCalendarDate(dayIndex){
   const date=new Date();
   date.setHours(12,0,0,0);
@@ -164,8 +163,6 @@ function calc(){
 
   const todayOverride=document.getElementById("todayHoliday").value;
   const todayHoliday=todayOverride==="auto" ? isFrenchHoliday(selectedDate) : todayOverride==="yes";
-
-  // La veille est toujours détectée automatiquement, sans réglage visible.
   const previousHoliday=isFrenchHoliday(previousDate);
   const todayDay=dayCategory(selectedDate.getDay());
   const previousDay=dayCategory(previousDate.getDay());
@@ -274,8 +271,5 @@ function addGeolocation(){
 autoFillNow();
 addGeolocation();
 </script>
-</body>
-</html>
-
 </body>
 </html>
