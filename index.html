@@ -25,7 +25,6 @@ label{display:block;font-weight:700;color:var(--blue);margin:18px 0 8px}
 .z1{background:#7AA34A}.z2{background:#168CC7}.z3{background:var(--zone3)}.z4{background:var(--zone4)}.z5{background:var(--zone5)}
 select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:#fff;color:#26343b;font-size:16px}
 select option{color:#26343b;background:#fff}
-.day-info{padding:12px;border-radius:10px;background:#f2e5d6;color:var(--blue);font-weight:700;text-align:center}
 .holiday-options{display:grid;gap:10px;margin-top:10px}
 .holiday-option{display:flex;align-items:flex-start;gap:9px;font-weight:400;color:var(--dark);margin:0;line-height:1.4}
 .holiday-option input{margin-top:3px;accent-color:var(--blue)}
@@ -58,13 +57,21 @@ select option{color:#26343b;background:#fff}
 <img class="map" src="carte-zones-deplacement.png" alt="Carte des zones de déplacement">
 <div id="geoInfo" class="geo-info">Vous pouvez sélectionner votre zone manuellement ou autoriser la localisation pour une estimation automatique.</div>
 
-<label>📅 Jour de l'intervention</label>
-<div class="day-info" id="dayInfo" aria-live="polite"></div>
+<label for="day">📅 Jour de l'intervention</label>
+<select id="day">
+<option value="1">Lundi</option>
+<option value="2">Mardi</option>
+<option value="3">Mercredi</option>
+<option value="4">Jeudi</option>
+<option value="5">Vendredi</option>
+<option value="6">Samedi</option>
+<option value="0">Dimanche</option>
+</select>
 
 <label>🎉 Jours fériés</label>
 <div class="holiday-options">
-  <label class="holiday-option"><input type="checkbox" id="forceTodayHoliday"> Aujourd'hui est férié (si la détection automatique est incorrecte)</label>
-  <label class="holiday-option"><input type="checkbox" id="forcePreviousHoliday"> La veille était fériée (si la détection automatique est incorrecte)</label>
+  <label class="holiday-option"><input type="checkbox" id="forceTodayHoliday"> Le jour sélectionné est férié (correction manuelle)</label>
+  <label class="holiday-option"><input type="checkbox" id="forcePreviousHoliday"> La veille du jour sélectionné était fériée (correction manuelle)</label>
 </div>
 
 <label for="time">🕐 Horaire d'intervention</label>
@@ -91,6 +98,7 @@ const BASE_ADDRESS = "154 Avenue Saint-Roch, 84200 Carpentras";
 const ZONE_PRICE = {1:25,2:33,3:41,4:52,5:73};
 const HOURLY_RATE = 101.91;
 let zone = 1;
+let manualZoneChosen = false;
 
 const rates = {
   week:{night:100,morning:0,midday:25,afternoon:0,evening:50,late:100},
@@ -124,38 +132,36 @@ function dayCategory(dayIndex){
   return "week";
 }
 
+// Pour le jour sélectionné, on utilise sa prochaine occurrence.
+function selectedCalendarDate(dayIndex){
+  const date=new Date();
+  date.setHours(12,0,0,0);
+  const delta=(dayIndex-date.getDay()+7)%7;
+  date.setDate(date.getDate()+delta);
+  return date;
+}
+
 function calc(){
-  const now=new Date();
-  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
-  const previousDate=new Date(today);
+  const selectedDayIndex=Number(document.getElementById("day").value);
+  const selectedDate=selectedCalendarDate(selectedDayIndex);
+  const previousDate=new Date(selectedDate);
   previousDate.setDate(previousDate.getDate()-1);
 
-  const todayHoliday=isFrenchHoliday(today) || document.getElementById("forceTodayHoliday").checked;
+  const todayHoliday=isFrenchHoliday(selectedDate) || document.getElementById("forceTodayHoliday").checked;
   const previousHoliday=isFrenchHoliday(previousDate) || document.getElementById("forcePreviousHoliday").checked;
-
-  const todayDay=dayCategory(today.getDay());
+  const todayDay=dayCategory(selectedDate.getDay());
   const previousDay=dayCategory(previousDate.getDay());
   const time=document.getElementById("time").value;
-
-  const label=new Intl.DateTimeFormat("fr-FR",{
-    weekday:"long",day:"numeric",month:"long"
-  }).format(today);
-  document.getElementById("dayInfo").textContent=label.charAt(0).toUpperCase()+label.slice(1);
 
   let maj;
 
   if(time==="night"){
-    // 00h à 05h : tarif de nuit du jour précédent.
     maj=rates[previousDay].night+(previousHoliday?50:0);
-
   }else if(time==="earlyMorning"){
-    // 05h à 07h : moyenne entre la nuit précédente et le matin actuel.
     const previousNightMaj=rates[previousDay].night+(previousHoliday?50:0);
     const currentMorningMaj=rates[todayDay].morning+(todayHoliday?50:0);
     maj=(previousNightMaj+currentMorningMaj)/2;
-
   }else{
-    // Tous les autres créneaux utilisent le jour actuel.
     maj=rates[todayDay][time]+(todayHoliday?50:0);
   }
 
@@ -168,13 +174,19 @@ function calc(){
 }
 
 function autoFillNow(){
-  const h=new Date().getHours();
+  const now=new Date();
+  document.getElementById("day").value=String(now.getDay());
+
+  const h=now.getHours();
   document.getElementById("time").value=
     h<5?"night":h<7?"earlyMorning":h<12?"morning":h<14?"midday":h<19?"afternoon":h<21?"evening":"late";
+
   calc();
 }
 
-function selectZone(n){
+function selectZone(n,manual=false){
+  if(manual) manualZoneChosen=true;
+
   zone=n;
   document.querySelectorAll(".zone").forEach(x=>x.classList.remove("selected"));
   const btn=document.querySelector(`.zone[data-value="${ZONE_PRICE[n]}"]`);
@@ -184,18 +196,16 @@ function selectZone(n){
 
 document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
   const n={25:1,33:2,41:3,52:4,73:5}[Number(b.dataset.value)]||1;
-  selectZone(n);
+  selectZone(n,true);
 }));
 
+document.getElementById("day").addEventListener("change",calc);
 document.getElementById("time").addEventListener("change",calc);
 document.getElementById("forceTodayHoliday").addEventListener("change",calc);
 document.getElementById("forcePreviousHoliday").addEventListener("change",calc);
 
 function addGeolocation(){
-  const zones=document.getElementById("zones");
   const info=document.getElementById("geoInfo");
-
-  if(!zones || !info) return;
 
   if(!navigator.geolocation){
     info.textContent="La géolocalisation n’est pas disponible. Vous pouvez choisir votre zone manuellement.";
@@ -238,18 +248,21 @@ function addGeolocation(){
       const minutes=rd.routes[0].duration/60;
       const z=minutes<10?1:minutes<15?2:minutes<20?3:minutes<25?4:5;
 
-      selectZone(z);
-      info.textContent="Adresse détectée : "+clientAddress+" — Zone estimée : Zone "+z+". Vous pouvez modifier la zone manuellement.";
+      if(!manualZoneChosen){
+        selectZone(z);
+        info.textContent="Adresse détectée : "+clientAddress+" — Zone estimée : Zone "+z+". Vous pouvez modifier la zone manuellement.";
+      }else{
+        info.textContent="Adresse détectée : "+clientAddress+". Votre zone sélectionnée manuellement est conservée.";
+      }
 
     }catch(e){
       console.error(e);
       info.textContent="Impossible de calculer automatiquement le trajet. Vous pouvez choisir la zone manuellement.";
     }
-
   },err=>{
     info.textContent=err.code===1
-      ?"Autorisation de localisation refusée. Vous pouvez choisir la zone manuellement."
-      :"Impossible de déterminer votre position. Vous pouvez choisir la zone manuellement.";
+      ?"Autorisation de localisation refusée. Vous pouvez choisir votre zone manuellement."
+      :"Impossible de déterminer votre position. Vous pouvez choisir votre zone manuellement.";
   },{
     enableHighAccuracy:true,
     timeout:15000,
