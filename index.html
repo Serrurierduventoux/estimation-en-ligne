@@ -25,9 +25,6 @@ label{display:block;font-weight:700;color:var(--blue);margin:18px 0 8px}
 .z1{background:#7AA34A}.z2{background:#168CC7}.z3{background:var(--zone3)}.z4{background:var(--zone4)}.z5{background:var(--zone5)}
 select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:#fff;color:#26343b;font-size:16px}
 select option{color:#26343b;background:#fff}
-.holiday-options{display:grid;gap:10px;margin-top:10px}
-.holiday-option{display:flex;align-items:flex-start;gap:9px;font-weight:400;color:var(--dark);margin:0;line-height:1.4}
-.holiday-option input{margin-top:3px;accent-color:var(--blue)}
 .result{margin-top:25px;padding:22px;border-radius:14px;background:var(--blue);color:white;text-align:center}
 .price{font-size:38px;font-weight:800;color:#f4d6a4;margin-top:14px}
 .note{font-size:13px;line-height:1.45;margin-top:12px;opacity:.9}
@@ -70,7 +67,6 @@ select option{color:#26343b;background:#fff}
 
 <label for="todayHoliday">🎉 Jour férié</label>
 <select id="todayHoliday">
-  <option value="auto" selected hidden></option>
   <option value="yes">Oui</option>
   <option value="no">Non</option>
 </select>
@@ -99,6 +95,7 @@ const BASE_ADDRESS = "154 Avenue Saint-Roch, 84200 Carpentras";
 const ZONE_PRICE = {1:25,2:33,3:41,4:52,5:73};
 let zone = 1;
 let manualZoneChosen = false;
+let manualHolidayOverride = false;
 
 const rates = {
   week:{night:100,morning:0,midday:25,afternoon:0,evening:50,late:100},
@@ -147,6 +144,7 @@ function dayCategory(dayIndex){
   return "week";
 }
 
+// Pour un jour choisi manuellement, on utilise sa prochaine occurrence.
 function selectedCalendarDate(dayIndex){
   const date=new Date();
   date.setHours(12,0,0,0);
@@ -161,9 +159,18 @@ function calc(){
   const previousDate=new Date(selectedDate);
   previousDate.setDate(previousDate.getDate()-1);
 
-  const todayOverride=document.getElementById("todayHoliday").value;
-  const todayHoliday=todayOverride==="auto" ? isFrenchHoliday(selectedDate) : todayOverride==="yes";
+  const holidaySelect=document.getElementById("todayHoliday");
+
+  // Détection automatique tant que l'utilisateur n'a pas forcé Oui ou Non.
+  if(!manualHolidayOverride){
+    holidaySelect.value=isFrenchHoliday(selectedDate)?"yes":"no";
+  }
+
+  const todayHoliday=holidaySelect.value==="yes";
+
+  // La veille est toujours détectée automatiquement, sans réglage visible.
   const previousHoliday=isFrenchHoliday(previousDate);
+
   const todayDay=dayCategory(selectedDate.getDay());
   const previousDay=dayCategory(previousDate.getDay());
   const time=document.getElementById("time").value;
@@ -208,9 +215,18 @@ document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
   const n={25:1,33:2,41:3,52:4,73:5}[Number(b.dataset.value)]||1;
   selectZone(n,true);
 }));
-document.getElementById("day").addEventListener("change",calc);
+
+document.getElementById("day").addEventListener("change",()=>{
+  manualHolidayOverride=false;
+  calc();
+});
+
 document.getElementById("time").addEventListener("change",calc);
-document.getElementById("todayHoliday").addEventListener("change",calc);
+
+document.getElementById("todayHoliday").addEventListener("change",()=>{
+  manualHolidayOverride=true;
+  calc();
+});
 
 function addGeolocation(){
   const zones=document.getElementById("zones");
