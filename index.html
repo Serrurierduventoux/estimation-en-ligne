@@ -23,8 +23,12 @@ label{display:block;font-weight:700;color:var(--blue);margin:18px 0 8px}
 .zone{border:2px solid transparent;border-radius:12px;padding:13px 6px;background:white;cursor:pointer;text-align:center;font-weight:700;color:white;min-height:65px}
 .zone.selected{border-color:var(--blue);box-shadow:0 0 0 3px #123b5d22}
 .z1{background:#7AA34A}.z2{background:#168CC7}.z3{background:var(--zone3)}.z4{background:var(--zone4)}.z5{background:var(--zone5)}
-select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:#fff;color:#26343b;font-size:16px;appearance:auto;-webkit-appearance:menulist}
+select{width:100%;padding:13px;border:1px solid #d9c6ad;border-radius:10px;background:#fff;color:#26343b;font-size:16px}
 select option{color:#26343b;background:#fff}
+.day-info{padding:12px;border-radius:10px;background:#f2e5d6;color:var(--blue);font-weight:700;text-align:center}
+.holiday-options{display:grid;gap:10px;margin-top:10px}
+.holiday-option{display:flex;align-items:flex-start;gap:9px;font-weight:400;color:var(--dark);margin:0;line-height:1.4}
+.holiday-option input{margin-top:3px;accent-color:var(--blue)}
 .result{margin-top:25px;padding:22px;border-radius:14px;background:var(--blue);color:white;text-align:center}
 .price{font-size:38px;font-weight:800;color:#f4d6a4;margin-top:14px}
 .note{font-size:13px;line-height:1.45;margin-top:12px;opacity:.9}
@@ -54,23 +58,14 @@ select option{color:#26343b;background:#fff}
 <img class="map" src="carte-zones-deplacement.png" alt="Carte des zones de déplacement">
 <div id="geoInfo" class="geo-info">Vous pouvez sélectionner votre zone manuellement ou autoriser la localisation pour une estimation automatique.</div>
 
-<label for="day">📅 Jour</label>
-<select id="day">
-<option value="1">Lundi</option>
-<option value="2">Mardi</option>
-<option value="3">Mercredi</option>
-<option value="4">Jeudi</option>
-<option value="5">Vendredi</option>
-<option value="6">Samedi</option>
-<option value="0">Dimanche</option>
-</select>
+<label>📅 Jour de l'intervention</label>
+<div class="day-info" id="dayInfo" aria-live="polite"></div>
 
-<label for="holiday">🎉 Jour férié</label>
-<select id="holiday">
-<option value="no">Non</option>
-<option value="yes">Oui</option>
-</select>
-
+<label>🎉 Jours fériés</label>
+<div class="holiday-options">
+  <label class="holiday-option"><input type="checkbox" id="forceTodayHoliday"> Aujourd'hui est férié (si la détection automatique est incorrecte)</label>
+  <label class="holiday-option"><input type="checkbox" id="forcePreviousHoliday"> La veille était fériée (si la détection automatique est incorrecte)</label>
+</div>
 
 <label for="time">🕐 Horaire d'intervention</label>
 <select id="time">
@@ -84,8 +79,8 @@ select option{color:#26343b;background:#fff}
 </select>
 
 <div class="result">
-  <div class="price" id="price">Prix total estimé : 125,00 €</div>
-  <p class="note">Le montant indiqué est une estimation. Si l'intervention nécessite la destruction ou le remplacement du cylindre, le prix de la pièce sera ajouté au montant estimé. Le modèle et le tarif adapté seront déterminés sur place, après diagnostic de la serrure.</p>
+  <div class="price" id="price">Prix total estimé : 126,91 €</div>
+  <p class="note">Le montant indiqué est une estimation. Si l’intervention nécessite la destruction ou le remplacement du cylindre, le prix de la pièce sera ajouté au montant estimé. Le modèle et le tarif adapté seront déterminés sur place, après diagnostic de la serrure.</p>
 </div>
 
 <button class="call-button" onclick="window.location.href='tel:0660633346'">📞 Appeler le 06 60 63 33 46</button>
@@ -94,6 +89,7 @@ select option{color:#26343b;background:#fff}
 <script>
 const BASE_ADDRESS = "154 Avenue Saint-Roch, 84200 Carpentras";
 const ZONE_PRICE = {1:25,2:33,3:41,4:52,5:73};
+const HOURLY_RATE = 101.91;
 let zone = 1;
 
 const rates = {
@@ -106,17 +102,19 @@ function isFrenchHoliday(date){
   const fixed=[[1,1],[5,1],[5,8],[7,14],[8,15],[11,1],[11,11],[12,25]];
   if(fixed.some(([m,d])=>date.getMonth()+1===m&&date.getDate()===d)) return true;
 
-  const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),
-    e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
-    h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
-    l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
-    month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  const y=date.getFullYear();
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+  const l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const month=Math.floor((h+l-7*m+114)/31);
+  const day=((h+l-7*m+114)%31)+1;
+  const easter=new Date(y,month-1,day,12);
 
-  const easter=new Date(y,month-1,day);
-  return [39,50].some(offset=>{
-    const x=new Date(easter);
-    x.setDate(x.getDate()+offset);
-    return x.toDateString()===date.toDateString();
+  return [1,39,50].some(offset=>{
+    const holiday=new Date(easter);
+    holiday.setDate(holiday.getDate()+offset);
+    return holiday.getDate()===date.getDate() && holiday.getMonth()===date.getMonth();
   });
 }
 
@@ -126,40 +124,23 @@ function dayCategory(dayIndex){
   return "week";
 }
 
-// Renvoie la prochaine date correspondant au jour sélectionné.
-function selectedCalendarDate(dayIndex){
-  const date=new Date();
-  date.setHours(12,0,0,0);
-  const delta=(dayIndex-date.getDay()+7)%7;
-  date.setDate(date.getDate()+delta);
-  return date;
-}
-
-function autoFillNow(){
-  const now=new Date(), d=now.getDay(), h=now.getHours();
-
-  document.getElementById("day").value=String(d);
-  document.getElementById("holiday").value=isFrenchHoliday(now)?"yes":"no";
-
-  document.getElementById("time").value=
-    h<5?"night":h<7?"earlyMorning":h<12?"morning":h<14?"midday":h<19?"afternoon":h<21?"evening":"late";
-
-  calc();
-}
-
 function calc(){
-  const selectedDayIndex=Number(document.getElementById("day").value);
-  const selectedDay=dayCategory(selectedDayIndex);
-  const holidayToday=document.getElementById("holiday").value==="yes";
-  const time=document.getElementById("time").value;
-
-  // Détection automatique du jour férié précédent.
-  const selectedDate=selectedCalendarDate(selectedDayIndex);
-  const previousDate=new Date(selectedDate);
+  const now=new Date();
+  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
+  const previousDate=new Date(today);
   previousDate.setDate(previousDate.getDate()-1);
 
-  const previousHoliday=isFrenchHoliday(previousDate);
-  const previousDay=dayCategory((selectedDayIndex+6)%7);
+  const todayHoliday=isFrenchHoliday(today) || document.getElementById("forceTodayHoliday").checked;
+  const previousHoliday=isFrenchHoliday(previousDate) || document.getElementById("forcePreviousHoliday").checked;
+
+  const todayDay=dayCategory(today.getDay());
+  const previousDay=dayCategory(previousDate.getDay());
+  const time=document.getElementById("time").value;
+
+  const label=new Intl.DateTimeFormat("fr-FR",{
+    weekday:"long",day:"numeric",month:"long"
+  }).format(today);
+  document.getElementById("dayInfo").textContent=label.charAt(0).toUpperCase()+label.slice(1);
 
   let maj;
 
@@ -170,20 +151,27 @@ function calc(){
   }else if(time==="earlyMorning"){
     // 05h à 07h : moyenne entre la nuit précédente et le matin actuel.
     const previousNightMaj=rates[previousDay].night+(previousHoliday?50:0);
-    const currentMorningMaj=rates[selectedDay].morning+(holidayToday?50:0);
+    const currentMorningMaj=rates[todayDay].morning+(todayHoliday?50:0);
     maj=(previousNightMaj+currentMorningMaj)/2;
 
   }else{
-    // Autres créneaux : tarif du jour sélectionné.
-    maj=rates[selectedDay][time]+(holidayToday?50:0);
+    // Tous les autres créneaux utilisent le jour actuel.
+    maj=rates[todayDay][time]+(todayHoliday?50:0);
   }
 
-  const laborPrice=101,91*(1+maj/100);
+  const laborPrice=HOURLY_RATE*(1+maj/100);
   const travelPrice=ZONE_PRICE[zone];
   const total=laborPrice+travelPrice;
 
   document.getElementById("price").textContent=
     "Prix total estimé : "+total.toFixed(2).replace(".",",")+" €";
+}
+
+function autoFillNow(){
+  const h=new Date().getHours();
+  document.getElementById("time").value=
+    h<5?"night":h<7?"earlyMorning":h<12?"morning":h<14?"midday":h<19?"afternoon":h<21?"evening":"late";
+  calc();
 }
 
 function selectZone(n){
@@ -199,14 +187,9 @@ document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
   selectZone(n);
 }));
 
-document.getElementById("day").addEventListener("change",()=>{
-  const selectedDate=selectedCalendarDate(Number(document.getElementById("day").value));
-  document.getElementById("holiday").value=isFrenchHoliday(selectedDate)?"yes":"no";
-  calc();
-});
-
-document.getElementById("holiday").addEventListener("change",calc);
 document.getElementById("time").addEventListener("change",calc);
+document.getElementById("forceTodayHoliday").addEventListener("change",calc);
+document.getElementById("forcePreviousHoliday").addEventListener("change",calc);
 
 function addGeolocation(){
   const zones=document.getElementById("zones");
@@ -243,7 +226,6 @@ function addGeolocation(){
       if(!gd.length) throw new Error("base");
 
       const baseLat=Number(gd[0].lat), baseLon=Number(gd[0].lon);
-
       info.textContent="Adresse détectée : "+clientAddress+" — calcul du temps de trajet…";
 
       const route="https://router.project-osrm.org/route/v1/driving/"+baseLon+","+baseLat+";"+lon+","+lat+"?overview=false";
@@ -279,6 +261,4 @@ autoFillNow();
 addGeolocation();
 </script>
 </body>
-</html>
-
 </html>
