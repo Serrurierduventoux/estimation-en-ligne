@@ -97,8 +97,16 @@ const rates = {
   sun:{night:200,morning:100,midday:125,afternoon:100,evening:150,late:200}
 };
 
+// Jour réel détecté au chargement du site
+let currentCalendarDay = new Date().getDay();
+
+function dayCategory(dayIndex){
+  return dayIndex===6?"sat":dayIndex===0?"sun":"week";
+}
+
 function isFrenchHoliday(date){
   const fixed=[[1,1],[5,1],[5,8],[7,14],[8,15],[11,1],[11,11],[12,25]];
+
   if(fixed.some(([m,d])=>date.getMonth()+1===m&&date.getDate()===d)) return true;
 
   const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),
@@ -108,6 +116,7 @@ function isFrenchHoliday(date){
     month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
 
   const easter=new Date(y,month-1,day);
+
   return [39,50].some(offset=>{
     const x=new Date(easter);
     x.setDate(x.getDate()+offset);
@@ -116,13 +125,25 @@ function isFrenchHoliday(date){
 }
 
 function autoFillNow(){
-  const now=new Date(), d=now.getDay(), h=now.getHours();
+  const now=new Date();
+  const d=now.getDay();
+  const h=now.getHours();
 
-  document.getElementById("day").value=
-    d===6?"sat":d===0?"sun":"week";
+  currentCalendarDay=d;
+
+  // Le jour affiché reste le véritable jour actuel.
+  document.getElementById("day").value=dayCategory(d);
+
+  // Pour une intervention entre minuit et 7 h,
+  // on vérifie également si la veille était fériée.
+  const tariffDate=new Date(now);
+
+  if(h<7){
+    tariffDate.setDate(tariffDate.getDate()-1);
+  }
 
   document.getElementById("holiday").value=
-    isFrenchHoliday(now)?"yes":"no";
+    isFrenchHoliday(tariffDate)?"yes":"no";
 
   document.getElementById("time").value=
     h<7?"night":
@@ -135,13 +156,39 @@ function autoFillNow(){
 }
 
 function calc(){
-  const day=document.getElementById("day").value;
+  const selectedDay=document.getElementById("day").value;
   const holiday=document.getElementById("holiday").value;
   const time=document.getElementById("time").value;
 
-  let maj=rates[day][time];
+  let tariffDay=selectedDay;
 
-  if(holiday==="yes") maj+=50;
+  // NOUVELLE LOGIQUE :
+  // Le créneau 00 h–07 h reprend les tarifs du jour précédent.
+  if(time==="night"){
+
+    let calendarDay=currentCalendarDay;
+
+    if(selectedDay==="sat"){
+      calendarDay=6;
+    }
+    else if(selectedDay==="sun"){
+      calendarDay=0;
+    }
+    else if(selectedDay==="week" && dayCategory(calendarDay)!=="week"){
+      calendarDay=4;
+    }
+
+    const previousDay=(calendarDay+6)%7;
+
+    tariffDay=dayCategory(previousDay);
+  }
+
+  let maj=rates[tariffDay][time];
+
+  // Majoration supplémentaire des jours fériés.
+  if(holiday==="yes"){
+    maj+=50;
+  }
 
   const laborPrice=100*(1+maj/100);
   const travelPrice=ZONE_PRICE[zone];
