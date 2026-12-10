@@ -51,31 +51,31 @@ select option{color:#26343b;background:#fff}
   <button type="button" class="zone z4" data-value="52">ZONE 4</button>
   <button type="button" class="zone z5" data-value="73">ZONE 5</button>
 </div>
-
 <img class="map" src="carte-zones-deplacement.png" alt="Carte des zones de déplacement">
 <div id="geoInfo" class="geo-info">Vous pouvez sélectionner votre zone manuellement ou autoriser la localisation pour une estimation automatique.</div>
 
 <label for="day">📅 Jour</label>
 <select id="day">
-  <option value="week">Semaine</option>
-  <option value="sat">Samedi</option>
-  <option value="sun">Dimanche</option>
+<option value="week">Semaine</option>
+<option value="sat">Samedi</option>
+<option value="sun">Dimanche</option>
 </select>
 
 <label for="holiday">🎉 Jour férié</label>
 <select id="holiday">
-  <option value="no">Non</option>
-  <option value="yes">Oui</option>
+<option value="no">Non</option>
+<option value="yes">Oui</option>
 </select>
 
 <label for="time">🕐 Horaire d'intervention</label>
 <select id="time">
-  <option value="morning">07h–12h</option>
-  <option value="midday">12h–14h</option>
-  <option value="afternoon">14h–19h</option>
-  <option value="evening">19h–21h</option>
-  <option value="late">21h–00h</option>
-  <option value="night">00h–07h</option>
+<option value="morning">07h–12h</option>
+<option value="midday">12h–14h</option>
+<option value="afternoon">14h–19h</option>
+<option value="evening">19h–21h</option>
+<option value="late">21h–00h</option>
+<option value="night">00h–05h</option>
+<option value="earlyMorning">05h–07h</option>
 </select>
 
 <div class="result">
@@ -97,217 +97,126 @@ const rates = {
   sun:{night:200,morning:100,midday:125,afternoon:100,evening:150,late:200}
 };
 
-// Jour réel détecté au chargement du site
+function isFrenchHoliday(date){
+  const fixed=[[1,1],[5,1],[5,8],[7,14],[8,15],[11,1],[11,11],[12,25]];
+  if(fixed.some(([m,d])=>date.getMonth()+1===m&&date.getDate()===d)) return true;
+  const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),
+    e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+    h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+    l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+    month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
+  const easter=new Date(y,month-1,day);
+  return [39,50].some(offset=>{
+    const x=new Date(easter);x.setDate(x.getDate()+offset);
+    return x.toDateString()===date.toDateString();
+  });
+}
+
 let currentCalendarDay = new Date().getDay();
 
 function dayCategory(dayIndex){
   return dayIndex===6?"sat":dayIndex===0?"sun":"week";
 }
 
-function isFrenchHoliday(date){
-  const fixed=[[1,1],[5,1],[5,8],[7,14],[8,15],[11,1],[11,11],[12,25]];
-
-  if(fixed.some(([m,d])=>date.getMonth()+1===m&&date.getDate()===d)) return true;
-
-  const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),
-    e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
-    h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
-    l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
-    month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
-
-  const easter=new Date(y,month-1,day);
-
-  return [39,50].some(offset=>{
-    const x=new Date(easter);
-    x.setDate(x.getDate()+offset);
-    return x.toDateString()===date.toDateString();
-  });
-}
-
 function autoFillNow(){
-  const now=new Date();
-  const d=now.getDay();
-  const h=now.getHours();
-
+  const now=new Date(), d=now.getDay(), h=now.getHours();
   currentCalendarDay=d;
 
-  // Le jour affiché reste le véritable jour actuel.
   document.getElementById("day").value=dayCategory(d);
 
-  // Pour une intervention entre minuit et 7 h,
-  // on vérifie également si la veille était fériée.
-  const tariffDate=new Date(now);
-
-  if(h<7){
-    tariffDate.setDate(tariffDate.getDate()-1);
-  }
-
-  document.getElementById("holiday").value=
-    isFrenchHoliday(tariffDate)?"yes":"no";
+  // Le jour et le jour férié affichés correspondent à la date actuelle.
+  // Les créneaux de nuit vérifient séparément le jour précédent.
+  document.getElementById("holiday").value=isFrenchHoliday(now)?"yes":"no";
 
   document.getElementById("time").value=
-    h<7?"night":
-    h<12?"morning":
-    h<14?"midday":
-    h<19?"afternoon":
-    h<21?"evening":"late";
-
+    h<5?"night":h<7?"earlyMorning":h<12?"morning":h<14?"midday":h<19?"afternoon":h<21?"evening":"late";
   calc();
 }
 
 function calc(){
   const selectedDay=document.getElementById("day").value;
-  const holiday=document.getElementById("holiday").value;
+  const holidayToday=document.getElementById("holiday").value==="yes";
   const time=document.getElementById("time").value;
 
-  let tariffDay=selectedDay;
+  // Le créneau 00h–05h dépend du jour précédent.
+  const previousDate=new Date();
+  previousDate.setDate(previousDate.getDate()-1);
+  const previousHoliday=isFrenchHoliday(previousDate);
+  const previousDay=dayCategory((currentCalendarDay+6)%7);
 
-  // NOUVELLE LOGIQUE :
-  // Le créneau 00 h–07 h reprend les tarifs du jour précédent.
+  let maj;
   if(time==="night"){
-
-    let calendarDay=currentCalendarDay;
-
-    if(selectedDay==="sat"){
-      calendarDay=6;
-    }
-    else if(selectedDay==="sun"){
-      calendarDay=0;
-    }
-    else if(selectedDay==="week" && dayCategory(calendarDay)!=="week"){
-      calendarDay=4;
-    }
-
-    const previousDay=(calendarDay+6)%7;
-
-    tariffDay=dayCategory(previousDay);
-  }
-
-  let maj=rates[tariffDay][time];
-
-  // Majoration supplémentaire des jours fériés.
-  if(holiday==="yes"){
-    maj+=50;
+    maj=rates[previousDay].night+(previousHoliday?50:0);
+  }else if(time==="earlyMorning"){
+    // De 05h à 07h : moyenne entre la nuit précédente et le matin actuel.
+    const previousNightMaj=rates[previousDay].night+(previousHoliday?50:0);
+    const currentMorningMaj=rates[selectedDay].morning+(holidayToday?50:0);
+    maj=(previousNightMaj+currentMorningMaj)/2;
+  }else{
+    maj=rates[selectedDay][time]+(holidayToday?50:0);
   }
 
   const laborPrice=100*(1+maj/100);
   const travelPrice=ZONE_PRICE[zone];
   const total=laborPrice+travelPrice;
 
-  document.getElementById("price").textContent=
-    "Prix total estimé : "+total.toFixed(2).replace(".",",")+" €";
+  document.getElementById("price").textContent="Prix total estimé : "+total.toFixed(2).replace(".",",")+" €";
 }
 
 function selectZone(n){
   zone=n;
-
-  document.querySelectorAll(".zone").forEach(x=>
-    x.classList.remove("selected")
-  );
-
-  const btn=document.querySelector(
-    `.zone[data-value="${ZONE_PRICE[n]}"]`
-  );
-
+  document.querySelectorAll(".zone").forEach(x=>x.classList.remove("selected"));
+  const btn=document.querySelector(`.zone[data-value="${ZONE_PRICE[n]}"]`);
   if(btn) btn.classList.add("selected");
-
   calc();
 }
-
-document.querySelectorAll(".zone").forEach(b=>{
-  b.addEventListener("click",()=>{
-    const n={25:1,33:2,41:3,52:4,73:5}[Number(b.dataset.value)]||1;
-    selectZone(n);
-  });
-});
-
-["day","holiday","time"].forEach(id=>{
-  document.getElementById(id).addEventListener("change",calc);
-});
+document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>{
+  const n={25:1,33:2,41:3,52:4,73:5}[Number(b.dataset.value)]||1;
+  selectZone(n);
+}));
+["day","holiday","time"].forEach(id=>document.getElementById(id).addEventListener("change",calc));
 
 function addGeolocation(){
   const zones=document.getElementById("zones");
   const info=document.getElementById("geoInfo");
-
   if(!zones || !info) return;
-
   if(!navigator.geolocation){
     info.textContent="La géolocalisation n’est pas disponible. Vous pouvez choisir votre zone manuellement.";
     return;
   }
-
   info.textContent="Recherche de votre position…";
-
   navigator.geolocation.getCurrentPosition(async pos=>{
     try{
       const lat=pos.coords.latitude, lon=pos.coords.longitude;
       let clientAddress="position détectée";
-
       try{
-        const reverseUrl=
-          "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+
-          encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)+
-          "&zoom=18&addressdetails=1";
-
+        const reverseUrl="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lon)+"&zoom=18&addressdetails=1";
         const rev=await fetch(reverseUrl);
-
         if(rev.ok){
           const data=await rev.json();
           if(data && data.display_name) clientAddress=data.display_name;
         }
       }catch(e){}
-
-      const geocode=
-        "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=fr&q="+
-        encodeURIComponent(BASE_ADDRESS);
-
+      const geocode="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=fr&q="+encodeURIComponent(BASE_ADDRESS);
       const gr=await fetch(geocode);
-
       if(!gr.ok) throw new Error("geocode");
-
       const gd=await gr.json();
-
       if(!gd.length) throw new Error("base");
-
-      const baseLat=Number(gd[0].lat);
-      const baseLon=Number(gd[0].lon);
-
-      info.textContent=
-        "Adresse détectée : "+clientAddress+" — calcul du temps de trajet…";
-
-      const route=
-        "https://router.project-osrm.org/route/v1/driving/"+
-        baseLon+","+baseLat+";"+lon+","+lat+"?overview=false";
-
+      const baseLat=Number(gd[0].lat), baseLon=Number(gd[0].lon);
+      info.textContent="Adresse détectée : "+clientAddress+" — calcul du temps de trajet…";
+      const route="https://router.project-osrm.org/route/v1/driving/"+baseLon+","+baseLat+";"+lon+","+lat+"?overview=false";
       const rr=await fetch(route);
-
       if(!rr.ok) throw new Error("route");
-
       const rd=await rr.json();
-
       if(!rd.routes || !rd.routes.length) throw new Error("noroute");
-
       const minutes=rd.routes[0].duration/60;
-
-      const z=
-        minutes<10?1:
-        minutes<15?2:
-        minutes<20?3:
-        minutes<25?4:5;
-
+      const z=minutes<10?1:minutes<15?2:minutes<20?3:minutes<25?4:5;
       selectZone(z);
-
-      info.textContent=
-        "Adresse détectée : "+clientAddress+
-        " — Zone estimée : Zone "+z+
-        ". Vous pouvez modifier la zone manuellement.";
-
+      info.textContent="Adresse détectée : "+clientAddress+" — Zone estimée : Zone "+z+". Vous pouvez modifier la zone manuellement.";
     }catch(e){
       console.error(e);
-      info.textContent=
-        "Impossible de calculer automatiquement le trajet. Vous pouvez choisir la zone manuellement.";
+      info.textContent="Impossible de calculer automatiquement le trajet. Vous pouvez choisir la zone manuellement.";
     }
-
   },err=>{
     info.textContent=err.code===1
       ?"Autorisation de localisation refusée. Vous pouvez choisir la zone manuellement."
