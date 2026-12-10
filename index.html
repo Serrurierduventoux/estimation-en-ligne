@@ -178,7 +178,7 @@ function calc(){
     maj=rates[selectedDay][time]+(holidayToday?50:0);
   }
 
-  const laborPrice=100*(1+maj/100);
+  const laborPrice=101,91*(1+maj/100);
   const travelPrice=ZONE_PRICE[zone];
   const total=laborPrice+travelPrice;
 
